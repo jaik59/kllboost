@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HVEZR // PREMIUM QUEUE SYSTEM</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Noto+Sans+Thai:wght@400;600;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans Thai', 'JetBrains Mono', monospace;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Scrollbar มนๆ */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+        .glass-card {
+            background: rgba(18, 18, 21, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(63, 63, 70, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-black text-zinc-100 min-h-screen selection:bg-white selection:text-black">
+
+    <!-- Background Grid Lines -->
+    <div class="fixed inset-0 bg-[linear-gradient(to_right,#1f1f1f_1px,transparent_1px),linear-gradient(to_bottom,#1f1f1f_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-20 pointer-events-none"></div>
+
+    <div class="relative min-h-screen flex flex-col justify-between z-10">
+        
+        <!-- ================= NAVIGATION ================= -->
+        <nav class="border-b border-zinc-900 bg-black/80 backdrop-blur-md sticky top-0 z-40 px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="font-mono-tech font-black tracking-widest text-lg text-white bg-zinc-900 px-4 py-1.5 rounded-xl border border-zinc-800">HVEZR // SYS</span>
+            </div>
+            <div class="flex gap-2 bg-zinc-900/80 p-1 rounded-full border border-zinc-800">
+                <button onclick="switchTab('user')" id="btn-user" class="font-mono-tech text-[11px] font-bold tracking-wider uppercase px-5 py-2 rounded-full bg-white text-black shadow-lg transition-all duration-300 transform active:scale-95">
+                    CLIENT
+                </button>
+                <button onclick="openAdminModal()" id="btn-admin" class="font-mono-tech text-[11px] font-bold tracking-wider uppercase px-5 py-2 rounded-full text-zinc-400 hover:text-white transition-all duration-300 transform active:scale-95">
+                    ADMIN
+                </button>
+            </div>
+        </nav>
+
+        <!-- ================= TOAST NOTIFICATION ================= -->
+        <div id="toast" class="hidden fixed top-24 right-6 z-50 bg-white text-black font-mono-tech text-xs font-bold px-6 py-3.5 rounded-xl border border-zinc-200 shadow-[0_10px_30px_rgba(255,255,255,0.1)] animate__animated">
+            <i class="fas fa-terminal mr-2"></i>SYSTEM // <span id="toast-text">SUCCESS</span>
+        </div>
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <main class="flex-grow container mx-auto max-w-5xl px-4 py-10">
+            
+            <!-- หน้าบ้าน (USER TAB) -->
+            <div id="user-tab" class="grid grid-cols-1 lg:grid-cols-12 gap-8 animate__animated animate__fadeIn animate__faster">
+                
+                <!-- ฟอร์มจองคิว (ซ้าย) -->
+                <div class="lg:col-span-5 glass-card p-6 rounded-2xl shadow-2xl flex flex-col justify-between h-fit animate__animated animate__fadeInLeft">
+                    <div>
+                        <div class="mb-6 border-b border-zinc-800/60 pb-4">
+                            <h2 class="font-mono-tech text-[10px] text-zinc-500 uppercase tracking-widest">// INITIALIZE PROCESS</h2>
+                            <h1 class="text-2xl font-black tracking-tight text-white mt-1">ลงทะเบียนจองคิว</h1>
+                        </div>
+                        
+                        <form id="queueForm" class="space-y-5">
+                            <div>
+                                <label class="block font-mono-tech text-[10px] uppercase tracking-widest text-zinc-400 mb-2">DISCORD ACCOUNT</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-500 text-sm"><i class="fab fa-discord"></i></span>
+                                    <input type="text" id="discordName" required class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-3 pl-10 text-sm text-white font-mono-tech focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition-all placeholder-zinc-700" placeholder="Username#0000">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block font-mono-tech text-[10px] uppercase tracking-widest text-zinc-400 mb-2">OPERATOR NICKNAME</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-500 text-sm"><i class="fas fa-fingerprint"></i></span>
+                                    <input type="text" id="nickname" required class="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-3 pl-10 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition-all placeholder-zinc-700" placeholder="ระบุชื่อเล่นของคุณ">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full mt-2 bg-white hover:bg-zinc-200 text-black font-mono-tech font-bold text-xs tracking-widest py-3.5 rounded-xl uppercase shadow-xl transition-all duration-300 transform active:scale-[0.98]">
+                                REQUEST QUEUE // ส่งข้อมูล
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- รายชื่อคิว (ขวา) -->
+                <div class="lg:col-span-7 glass-card p-6 rounded-2xl shadow-2xl animate__animated animate__fadeInRight">
+                    <div class="flex justify-between items-center mb-6 border-b border-zinc-800/60 pb-4">
+                        <div>
+                            <h2 class="font-mono-tech text-[10px] text-zinc-500 uppercase tracking-widest">// LIVE QUEUE STREAM</h2>
+                            <h1 class="text-2xl font-black tracking-tight text-white mt-1">คิวทั้งหมดในระบบ</h1>
+                        </div>
+                        <span id="queue-count" class="font-mono-tech text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 px-3 py-1.5 rounded-full font-bold">TOTAL: 0</span>
+                    </div>
+
+                    <div id="publicQueueList" class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+                        <!-- รายการคิวแสดงที่นี่ -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- หลังบ้าน (ADMIN TAB) -->
+            <div id="admin-tab" class="hidden glass-card p-6 rounded-2xl shadow-2xl animate__animated animate__fadeIn animate__faster">
+                <div class="flex justify-between items-center mb-6 border-b border-zinc-800/60 pb-4">
+                    <div>
+                        <h2 class="font-mono-tech text-[10px] text-zinc-400 uppercase tracking-widest">// SECURE MAIN TERMINAL</h2>
+                        <h1 class="text-2xl font-black tracking-tight text-white mt-1">ระบบจัดการหลังบ้าน</h1>
+                    </div>
+                    <button onclick="logoutAdmin()" class="font-mono-tech text-[10px] font-bold tracking-widest uppercase px-4 py-2 rounded-xl border border-zinc-800 text-zinc-400 hover:text-red-400 hover:border-red-500/50 transition-colors">
+                        [ DISCONNECT ]
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-zinc-800/80 bg-zinc-950/40">
+                    <table class="w-full text-left border-collapse font-mono-tech text-xs">
+                        <thead>
+                            <tr class="bg-zinc-900/80 border-b border-zinc-800 text-zinc-400 tracking-wider uppercase">
+                                <th class="p-4">ID คิว</th>
+                                <th class="p-4">ผู้ใช้งาน (DISCORD / ชื่อเล่น)</th>
+                                <th class="p-4">ระยะเวลาที่รอคิว</th>
+                                <th class="p-4">สถานะ</th>
+                                <th class="p-4 text-center">การจัดการคิว</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminQueueList" class="divide-y divide-zinc-900 text-zinc-300">
+                            <!-- รายการคิวฝั่งแอดมิน -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- ================= FOOTER ================= -->
+        <footer class="border-t border-zinc-900/60 py-5 text-center text-[10px] font-mono-tech text-zinc-600 tracking-widest">
+            HVEZR CORE ENGINE // AUTOMATED MONOCHROME QUEUE PROTOCOL.
+        </footer>
+    </div>
+
+    <!-- ================= ADMIN PASSWORD MODAL ================= -->
+    <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 animate__animated animate__fadeIn animate__faster">
+        <div class="bg-zinc-950 border border-zinc-800 w-full max-w-sm p-6 rounded-2xl shadow-2xl text-center animate__animated animate__zoomIn animate__faster">
+            <div class="w-12 h-12 border border-zinc-800 rounded-xl flex items-center justify-center mx-auto mb-3 text-zinc-400 bg-zinc-900">
+                <i class="fas fa-shield-alt text-sm"></i>
+            </div>
+            <h3 class="font-mono-tech text-xs uppercase tracking-widest text-white font-bold">ENTER ACCESS TOKEN</h3>
+            <p class="text-[11px] text-zinc-500 mt-1 mb-5">กรุณาใส่รหัสผ่านแอดมินเพื่อควบคุมระบบหลังบ้าน</p>
+            
+            <input type="password" id="adminPasswordInput" class="w-full px-4 py-3 bg-black border border-zinc-800 rounded-xl text-center font-mono-tech text-sm tracking-widest focus:outline-none focus:border-zinc-500 text-white mb-5 shadow-inner" placeholder="••••••••" onkeyup="if(event.key === 'Enter') verifyAdminPassword()">
+            
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeAdminModal()" class="py-2.5 bg-zinc-900 hover:bg-zinc-800 rounded-xl font-mono-tech text-[10px] tracking-widest text-zinc-400 hover:text-white uppercase transition">CANCEL</button>
+                <button onclick="verifyAdminPassword()" class="py-2.5 bg-white hover:bg-zinc-200 text-black rounded-xl font-mono-tech text-[10px] tracking-widest uppercase transition font-bold shadow-md">VERIFY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT CORE ================= -->
+    <script>
+        const ADMIN_PASSWORD = "admin1234"; // เปลี่ยนรหัสผ่านแอดมินตรงนี้
+        let isAdminAuthenticated = false;
+
+        let queues = JSON.parse(localStorage.getItem('hvezrQueues')) || [];
+        let queueCounter = parseInt(localStorage.getItem('hvezrCounter')) || 1;
+
+        // ระบบแจ้งเตือน Minimal
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').innerText = text.toUpperCase();
+            toast.classList.remove('hidden', 'animate__fadeOutRight');
+            toast.classList.add('animate__fadeInRight');
+            setTimeout(() => {
+                toast.classList.remove('animate__fadeInRight');
+                toast.classList.add('animate__fadeOutRight');
+            }, 2500);
+        }
+
+        // ระบบสลับแท็บ
+        function switchTab(tab) {
+            const userTab = document.getElementById('user-tab');
+            const adminTab = document.getElementById('admin-tab');
+            const btnUser = document.getElementById('btn-user');
+            const btnAdmin = document.getElementById('btn-admin');
+
+            if(tab === 'user') {
+                adminTab.classList.add('hidden');
+                userTab.classList.remove('hidden');
+                btnUser.className = "font-mono-tech text-[11px] font-bold tracking-wider uppercase px-5 py-2 rounded-full bg-white text-black shadow-lg transition-all duration-300 transform active:scale-95";
+                btnAdmin.className = "font-mono-tech text-[11px] font-bold tracking-wider uppercase px-5 py-2 rounded-full text-zinc-400 hover:text-white transition-all duration-300 transform active:scale-95";
+            } else if (tab === 'admin' && isAdminAuthenticated) {
+                userTab.classList.add('hidden');
+                adminTab.classList.remove('hidden');
+                btnAdmin.className = "font-mono-tech text-[11px] font-bold tracking-wider uppercase px-5 py-2 rounded-full bg-white text-black shadow-lg transition-all duration-300 transform active:scale-95";
+                btnUser.className = "font-mono-tech text-[11px] font-bold tracking-wider uppercase px-5 py-2 rounded-full text-zinc-400 hover:text-white transition-all duration-300 transform active:scale-95";
+            }
+        }
+
+        // เปิด/ปิดหน้าต่างใส่รหัสผ่าน
+        function openAdminModal() {
+            if (isAdminAuthenticated) { switchTab('admin'); } 
+            else {
+                document.getElementById('passwordModal').classList.remove('hidden');
+                document.getElementById('adminPasswordInput').focus();
+            }
+        }
+        function closeAdminModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+            document.getElementById('adminPasswordInput').value = '';
+        }
+
+        function verifyAdminPassword() {
+            if (document.getElementById('adminPasswordInput').value === ADMIN_PASSWORD) {
+                isAdminAuthenticated = true;
+                closeAdminModal();
+                switchTab('admin');
+                showToast("ACCESS GRANTED");
+            } else {
+                showToast("ACCESS DENIED");
+                document.getElementById('adminPasswordInput').value = '';
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            switchTab('user');
+            showToast("TERMINAL LOGOUT");
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('hvezrQueues', JSON.stringify(queues));
+            localStorage.setItem('hvezrCounter', queueCounter.toString());
+            renderQueues();
+        }
+
+        // จองคิวรันรหัสอัตโนมัติ (HVEZR-001, HVEZR-002, ...)
+        document.getElementById('queueForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const discord = document.getElementById('discordName').value;
+            const nickname = document.getElementById('nickname').value;
+            
+            const queueIdStr = `HVEZR-${String(queueCounter).padStart(3, '0')}`;
+            queueCounter++; 
+
+            const newQueue = {
+                id: Date.now(),
+                queueId: queueIdStr,
+                discord: discord,
+                nickname: nickname,
+                status: 'pending',
+                createdAt: Date.now(),
+                completedAt: null,
+                isNew: true
+            };
+
+            queues.push(newQueue);
+            saveAndRender();
+            this.reset();
+            showToast(`QUEUED: ${queueIdStr}`);
+        });
+
+        function updateStatus(id, newStatus) {
+            const index = queues.findIndex(q => q.id === id);
+            if(index !== -1) {
+                queues[index].status = newStatus;
+                if (newStatus === 'completed') {
+                    queues[index].completedAt = Date.now(); 
+                }
+                saveAndRender();
+                showToast(`STATUS UPDATED`);
+            }
+        }
+
+        function deleteQueue(id) {
+            if(confirm('ต้องการลบคิวนี้ออกจากระบบถาวรหรือไม่?')) {
+                queues = queues.filter(q => q.id !== id);
+                saveAndRender();
+                showToast("QUEUE DELETED");
+            }
+        }
+
+        // คำนวณเวลาที่ผ่านไป (เรียลไทม์)
+        function formatElapsedTime(createdAt, completedAt, status) {
+            let diff = status === 'completed' ? completedAt - createdAt : Date.now() - createdAt;
+            if (diff < 0) diff = 0;
+            
+            const secs = Math.floor(diff / 1000) % 60;
+            const mins = Math.floor(diff / (1000 * 60)) % 60;
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+
+            return `${hours > 0 ? String(hours).padStart(2, '0') + ':' : ''}${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // รันนาฬิกาจับเวลาแบบเรียลไทม์ วินาทีต่อวินาที
+        setInterval(function updateTimers() {
+            queues.forEach(q => {
+                const publicTimer = document.getElementById(`p-timer-${q.id}`);
+                const adminTimer = document.getElementById(`a-timer-${q.id}`);
+                const timeString = formatElapsedTime(q.createdAt, q.completedAt, q.status);
+                
+                const prefix = q.status === 'completed' ? '⏱️ รวมเวลา: ' : '⏳ รอมาแล้ว: ';
+                if (publicTimer) publicTimer.innerText = prefix + timeString;
+                if (adminTimer) adminTimer.innerText = timeString;
+            });
+        }, 1000);
+
+        // แสดงผลหน้าเว็บ
+        function renderQueues() {
+            const publicList = document.getElementById('publicQueueList');
+            const adminList = document.getElementById('adminQueueList');
+            document.getElementById('queue-count').innerText = `TOTAL: ${queues.length}`;
+            
+            publicList.innerHTML = '';
+            adminList.innerHTML = '';
+
+            if (queues.length === 0) {
+                publicList.innerHTML = '<div class="text-center py-12 border border-dashed border-zinc-800 rounded-xl font-mono-tech text-xs text-zinc-500">// NO ACTIVE QUEUE IN SYSTEM</div>';
+                adminList.innerHTML = '<tr><td colspan="5" class="text-center p-8 text-zinc-600 font-mono-tech">// NO ACTIVE DATA</td></tr>';
+                return;
+            }
+
+            queues.forEach((q, index) => {
+                let statusBadge = '', adminStatusBadge = '';
+                const initialTimeStr = formatElapsedTime(q.createdAt, q.completedAt, q.status);
+
+                if(q.status === 'pending') {
+                    statusBadge = `<span class="text-[10px] font-mono-tech font-bold bg-zinc-900 border border-zinc-800 text-zinc-400 px-3 py-1 rounded-full animate__animated animate__pulse animate__infinite">● STANDBY</span>`;
+                    adminStatusBadge = `<span class="text-zinc-400 font-bold">WAITING</span>`;
+                } else if(q.status === 'accepted') {
+                    statusBadge = `<span class="text-[10px] font-mono-tech font-bold bg-white text-black px-3 py-1 rounded-full font-black shadow-[0_0_15px_rgba(255,255,255,0.2)] animate__animated animate__pulse animate__infinite">⚡ BOOSTING</span>`;
+                    adminStatusBadge = `<span class="text-white font-bold tracking-wider">PROCESSING</span>`;
+                } else if(q.status === 'completed') {
+                    statusBadge = `<span class="text-[10px] font-mono-tech font-bold bg-zinc-950 text-zinc-600 border border-zinc-900/60 line-through px-3 py-1 rounded-full">✓ DONE</span>`;
+                    adminStatusBadge = `<span class="text-zinc-600 line-through">FINISHED</span>`;
+                }
+
+                const anim = q.isNew ? 'animate__animated animate__slideInDown animate__faster' : '';
+                setTimeout(() => { q.isNew = false; }, 600);
+
+                // --- หน้าบ้าน (Client) ---
+                publicList.innerHTML += `
+                    <div class="bg-zinc-900/40 p-4 border ${q.status === 'accepted' ? 'border-zinc-300' : 'border-zinc-800/80'} rounded-xl flex justify-between items-center transition-all duration-300 hover:translate-x-1 ${anim}">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-3">
+                                <span class="font-mono-tech font-black text-white bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-800 text-xs tracking-wider">${q.queueId}</span>
+                                <span class="text-base font-bold text-zinc-200">${q.nickname}</span>
+                            </div>
+                            <div class="flex items-center gap-4 text-xs font-mono-tech">
+                                <span class="text-zinc-500"><i class="fab fa-discord mr-1.5 text-zinc-600"></i>${q.discord}</span>
+                                <span id="p-timer-${q.id}" class="text-zinc-400 font-bold">${q.status === 'completed' ? '⏱️ รวมเวลา: ' : '⏳ รอมาแล้ว: '}${initialTimeStr}</span>
+                            </div>
+                        </div>
+                        <div>${statusBadge}</div>
+                    </div>
+                `;
+
+                // --- หลังบ้าน (Admin) ---
+                adminList.innerHTML += `
+                    <tr class="hover:bg-zinc-900/20 transition-colors">
+                        <td class="p-4 font-black text-white tracking-wider text-sm">${q.queueId}</td>
+                        <td class="p-4">
+                            <div class="font-bold text-zinc-200 text-sm">${q.nickname}</div>
+                            <div class="text-[11px] text-zinc-500 font-mono-tech">${q.discord}</div>
+                        </td>
+                        <td class="p-4 font-mono-tech font-bold text-white text-sm" id="a-timer-${q.id}">${initialTimeStr}</td>
+                        <td class="p-4 text-[10px] tracking-wider">${adminStatusBadge}</td>
+                        <td class="p-4 text-center space-x-1.5 whitespace-nowrap">
+                            ${q.status === 'pending' ? `<button onclick="updateStatus(${q.id}, 'accepted')" class="bg-white text-black font-bold px-3 py-1.5 rounded-lg hover:bg-zinc-200 transition-all uppercase text-[10px] tracking-wider shadow-md active:scale-95">[ START ]</button>` : ''}
+                            ${q.status === 'accepted' ? `<button onclick="updateStatus(${q.id}, 'completed')" class="bg-zinc-800 text-white font-bold px-3 py-1.5 border border-zinc-700 rounded-lg hover:bg-zinc-700 transition-all uppercase text-[10px] tracking-wider shadow-md active:scale-95">[ FINISH ]</button>` : ''}
+                            <button onclick="deleteQueue(${q.id})" class="text-zinc-600 hover:text-red-500 px-3 py-1.5 transition-colors"><i class="fas fa-trash-alt"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        renderQueues();
+    </script>
+</body>
+</html>
